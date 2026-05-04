@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">الاستشارات الطبية - HASTANE</title>
+    <style>
+        :root { 
+            --primary: #1b4332; 
+            --secondary: #2d6a4f; 
+            --accent: #d8f3dc; 
+            --bg: #f8f9fa; 
+            --white: #ffffff;
+            --danger: #e74c3c;
+            --answered-bg: #eefbf3;
+            --answered-border: #b7e4c7;
+            --pending-bg: #fff9ef;
+            --pending-border: #f3d8a6;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg); 
+            color: #333; 
+        }
+
+        header { 
+            background: var(--white); 
+            padding: 15px 8%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05); 
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+
+        .nav-links { display: flex; align-items: center; gap: 10px; }
+        .nav-links a { text-decoration: none; color: var(--primary); font-weight: 600; padding: 8px 15px; border-radius: 8px; }
+        .nav-links a:hover { background: var(--accent); }
+
+        .lang-switcher { display: flex; gap: 5px; margin: 0 10px; }
+        .lang-btn { cursor: pointer; border: 1px solid #ddd; padding: 5px 8px; border-radius: 5px; font-size: 0.75rem; background: #fff; font-weight: bold; }
+        .lang-btn:hover { background: var(--accent); }
+
+        .main-container { max-width: 900px; margin: 50px auto; padding: 0 20px; }
+
+        .consult-card { 
+            background: var(--white); 
+            padding: 40px; 
+            border-radius: 25px; 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08); 
+            border: 1px solid #eee;
+        }
+
+        h2 { color: var(--primary); text-align: center; margin-bottom: 10px; font-weight: 800; }
+
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; line-height: 1.7; }
+
+        label { display: block; margin: 15px 5px 5px; font-weight: 600; color: var(--primary); }
+
+        input, select, textarea, button { 
+            width: 100%; 
+            padding: 14px; 
+            margin-bottom: 10px; 
+            border-radius: 12px; 
+            border: 1px solid #ddd; 
+            box-sizing: border-box; 
+            font-size: 1rem; 
+        }
+
+        textarea { min-height: 140px; resize: vertical; }
+
+        input:focus, select:focus, textarea:focus { 
+            border-color: var(--secondary); 
+            outline: none; 
+            box-shadow: 0 0 8px rgba(27, 67, 50, 0.1); 
+        }
+
+        .btn-primary { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            font-weight: bold; 
+            margin-top: 20px; 
+            cursor: pointer; 
+            font-size: 1.05rem; 
+            height: 54px;
+        }
+
+        .btn-primary:hover { background: var(--secondary); }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            font-weight: bold;
+            cursor: pointer;
+            height: 52px;
+        }
+
+        .btn-secondary:hover { background: var(--accent); }
+
+        .hidden { display: none; }
+
+        .error-box {
+            background: #fff4f4;
+            border: 1px solid #f1c7c7;
+            color: #b42318;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            line-height: 1.7;
+        }
+
+        .success-box {
+            background: #ecfdf3;
+            border: 1px solid #b7e4c7;
+            color: #1b4332;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            line-height: 1.7;
+        }
+
+        .visit-box {
+            background: #f7fcf8;
+            border: 1px solid #d8eadf;
+            color: var(--primary);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            line-height: 1.7;
+        }
+
+        .visit-box strong { color: #111; }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: 1px solid #dcdcdc;
+            color: var(--primary);
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            width: auto;
+            margin-bottom: 0;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .section-block {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .consultation-history {
+            display: grid;
+            gap: 15px;
+        }
+
+        .history-card {
+            background: #fff;
+            border: 1px solid #e8eceb;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+        }
+
+        .history-card h4 {
+            margin: 0 0 10px;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .history-card p {
+            margin: 8px 0;
+            color: #555;
+            line-height: 1.7;
+            word-break: break-word;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .badge.pending {
+            background: var(--pending-bg);
+            border: 1px solid var(--pending-border);
+            color: #8a5a00;
+        }
+
+        .badge.answered {
+            background: var(--answered-bg);
+            border: 1px solid var(--answered-border);
+            color: #1b4332;
+        }
+
+        .reply-box {
+            margin-top: 14px;
+            background: #f8fcf9;
+            border: 1px solid #dbeee1;
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .reply-box strong { color: var(--primary); }
+
+        .empty-box {
+            text-align: center;
+            color: #888;
+            background: #fff;
+            border: 1px dashed #d8d8d8;
+            border-radius: 16px;
+            padding: 35px 20px;
+        }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 15px; padding: 15px; }
+            .nav-links { width: 100%; justify-content: center; flex-wrap: wrap; }
+            .consult-card { padding: 25px; }
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="logo">HASTANE</a>
+    <nav class="nav-links">
+        <div class="lang-switcher">
+            <button class="lang-btn" onclick="setLanguage('ar')">AR</button>
+            <button class="lang-btn" onclick="setLanguage('tr')">TR</button>
+            <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+        </div>
+        <a href="index.html" id="nav-home">الرئيسية</a>
+        <a href="my-bookings.html" id="nav-bookings">حجوزاتي</a>
+    </nav>
+</header>
+
+<div class="main-container">
+    <div class="consult-card">
+        <h2 id="page-heading">الاستشارات الطبية</h2>
+        <p class="subtitle" id="page-subtitle">هذه الخدمة متاحة فقط للمرضى الذين أنهى الطبيب كشفهم سابقًا داخل نظام المشفى.</p>
+
+        <div id="step1">
+            <label id="lbl-name">الاسم الكامل</label>
+            <input type="text" id="patientName" placeholder="أدخل الاسم الكامل">
+
+            <label id="lbl-id">الرقم الوطني (T.C. No)</label>
+            <input type="text" id="patientID" placeholder="أدخل الرقم الوطني">
+
+            <button class="btn-secondary" onclick="verifyPatient()" id="verifyBtn">التحقق من السجل</button>
+
+            <div id="verifyMessage"></div>
+            <div id="visitInfo"></div>
+        </div>
+
+        <div id="step2" class="hidden">
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-new-btn" onclick="showTab('new')">استشارة جديدة</button>
+                <button class="tab-btn" id="tab-history-btn" onclick="showTab('history')">استشاراتي السابقة</button>
+            </div>
+
+            <div id="new-consult-section" class="section-block">
+                <label id="lbl-type">نوع الاستشارة</label>
+                <select id="consultType">
+                    <option value="">-- اختر نوع الاستشارة --</option>
+                    <option value="followup">متابعة بعد موعد سابق</option>
+                    <option value="medication">استفسار عن العلاج أو الدواء</option>
+                    <option value="symptom">استفسار عن أعراض مستمرة</option>
+                    <option value="report">استفسار عن نتائج أو تقرير طبي</option>
+                    <option value="general">استشارة عامة</option>
+                </select>
+
+                <label id="lbl-doctor">الطبيب المتاح للاستشارة</label>
+                <select id="doctorSelect">
+                    <option value="">-- اختر الطبيب --</option>
+                </select>
+
+                <label id="lbl-message">نص الاستشارة</label>
+                <textarea id="consultMessage" placeholder="اكتب استشارتك بشكل واضح ومختصر"></textarea>
+
+                <button class="btn-primary" onclick="sendConsultation()" id="sendBtn">إرسال الاستشارة</button>
+
+                <div id="sendMessage"></div>
+            </div>
+
+            <div id="history-section" class="section-block hidden">
+                <div id="consultationHistory" class="consultation-history"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBuh7fxKA8E3vJ4KOk9l7JGkgHIrZJU9Ko",
+        authDomain: "sagliksitesi-4f854.firebaseapp.com",
+        projectId: "sagliksitesi-4f854",
+        storageBucket: "sagliksitesi-4f854.firebasestorage.app",
+        messagingSenderId: "68294057362",
+        appId: "1:68294057362:web:fa3774fdfff4552bc2354b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let verifiedPatientData = null;
+
+    const translations = {
+        ar: {
+            title: "الاستشارات الطبية - HASTANE",
+            navHome: "الرئيسية",
+            navBookings: "حجوزاتي",
+            heading: "الاستشارات الطبية",
+            subtitle: "هذه الخدمة متاحة فقط للمرضى الذين أنهى الطبيب كشفهم سابقًا داخل نظام المشفى.",
+            lblName: "الاسم الكامل",
+            namePlaceholder: "أدخل الاسم الكامل",
+            lblID: "الرقم الوطني (T.C. No)",
+            idPlaceholder: "أدخل الرقم الوطني",
+            verifyBtn: "التحقق من السجل",
+            found: "تم العثور على زيارة مكتملة سابقًا. يمكنك الآن استخدام قسم الاستشارات.",
+            notFound: "لا يوجد سجل كشف مكتمل لهذا المريض داخل نظام المشفى. لا يمكن إرسال استشارة.",
+            visitInfo: "آخر موعد مكتمل مرتبط بهذه الاستشارة:",
+            visitDate: "📅 التاريخ:",
+            visitTime: "🕒 الوقت:",
+            visitDepartment: "🏥 القسم:",
+            visitOffice: "📍 الموقع:",
+            tabNew: "استشارة جديدة",
+            tabHistory: "استشاراتي السابقة",
+            lblType: "نوع الاستشارة",
+            typeDefault: "-- اختر نوع الاستشارة --",
+            typeFollowup: "متابعة بعد موعد سابق",
+            typeMedication: "استفسار عن العلاج أو الدواء",
+            typeSymptom: "استفسار عن أعراض مستمرة",
+            typeReport: "استفسار عن نتائج أو تقرير طبي",
+            typeGeneral: "استشارة عامة",
+            lblDoctor: "الطبيب المتاح للاستشارة",
+            doctorDefault: "-- اختر الطبيب --",
+            lblMessage: "نص الاستشارة",
+            msgPlaceholder: "اكتب استشارتك بشكل واضح ومختصر",
+            sendBtn: "إرسال الاستشارة",
+            fillAll: "الرجاء تعبئة جميع الحقول قبل الإرسال.",
+            sent: "تم إرسال الاستشارة للطبيب بنجاح.",
+            verifyFirst: "يجب التحقق من سجل المريض أولًا.",
+            serverError: "حدث خطأ أثناء الإرسال.",
+            noHistory: "لا توجد استشارات سابقة لهذا المريض.",
+            consultTypeText: "📂 نوع الاستشارة:",
+            consultDoctorText: "👨‍⚕️ الطبيب:",
+            consultMessageText: "📝 الرسالة:",
+            consultReplyText: "💬 رد الطبيب:",
+            consultStatusPending: "بانتظار الرد",
+            consultStatusAnswered: "تم الرد",
+            consultDateText: "📅 تاريخ الموعد:",
+            consultTimeText: "🕒 وقت الموعد:",
+            consultDepartmentText: "🏥 القسم:",
+            consultOfficeText: "📍 الموقع:",
+            dir: "rtl"
+        },
+        tr: {
+            title: "Tıbbi Danışma - HASTANE",
+            navHome: "Ana Sayfa",
+            navBookings: "Randevularım",
+            heading: "Tıbbi Danışma",
+            subtitle: "Bu hizmet yalnızca doktor tarafından muayenesi tamamlanmış hastalar içindir.",
+            lblName: "Ad Soyad",
+            namePlaceholder: "Ad soyad giriniz",
+            lblID: "T.C. Kimlik No",
+            idPlaceholder: "Kimlik numarasını giriniz",
+            verifyBtn: "Kaydı Doğrula",
+            found: "Tamamlanmış önceki muayene kaydı bulundu. Artık danışma bölümünü kullanabilirsiniz.",
+            notFound: "Bu hasta için sistemde tamamlanmış muayene kaydı bulunamadı. Danışma gönderilemez.",
+            visitInfo: "Bu danışmaya bağlı son tamamlanmış randevu:",
+            visitDate: "📅 Tarih:",
+            visitTime: "🕒 Saat:",
+            visitDepartment: "🏥 Bölüm:",
+            visitOffice: "📍 Konum:",
+            tabNew: "Yeni Danışma",
+            tabHistory: "Önceki Danışmalarım",
+            lblType: "Danışma Türü",
+            typeDefault: "-- Danışma türü seçiniz --",
+            typeFollowup: "Önceki randevu sonrası takip",
+            typeMedication: "İlaç veya tedavi hakkında soru",
+            typeSymptom: "Devam eden şikayet hakkında soru",
+            typeReport: "Sonuç veya rapor hakkında soru",
+            typeGeneral: "Genel danışma",
+            lblDoctor: "Uygun Doktor",
+            doctorDefault: "-- Doktor seçiniz --",
+            lblMessage: "Danışma Mesajı",
+            msgPlaceholder: "Danışmanızı açık ve kısa şekilde yazınız",
+            sendBtn: "Danışmayı Gönder",
+            fillAll: "Göndermeden önce tüm alanları doldurunuz.",
+            sent: "Danışma doktora başarıyla gönderildi.",
+            verifyFirst: "Önce hasta kaydı doğrulanmalıdır.",
+            serverError: "Gönderim sırasında hata oluştu.",
+            noHistory: "Bu hasta için önceki danışma bulunmamaktadır.",
+            consultTypeText: "📂 Danışma Türü:",
+            consultDoctorText: "👨‍⚕️ Doktor:",
+            consultMessageText: "📝 Mesaj:",
+            consultReplyText: "💬 Doktor Cevabı:",
+            consultStatusPending: "Cevap bekleniyor",
+            consultStatusAnswered: "Cevaplandı",
+            consultDateText: "📅 Randevu Tarihi:",
+            consultTimeText: "🕒 Randevu Saati:",
+            consultDepartmentText: "🏥 Bölüm:",
+            consultOfficeText: "📍 Konum:",
+            dir: "ltr"
+        },
+        en: {
+            title: "Medical Consultation - HASTANE",
+            navHome: "Home",
+            navBookings: "My Bookings",
+            heading: "Medical Consultation",
+            subtitle: "This service is available only for patients whose examination was previously completed by the doctor in the hospital system.",
+            lblName: "Full Name",
+            namePlaceholder: "Enter full name",
+            lblID: "National ID (T.C. No)",
+            idPlaceholder: "Enter national ID",
+            verifyBtn: "Verify Record",
+            found: "A previously completed visit was found. You can now use the consultation section.",
+            notFound: "No completed examination record was found for this patient in the hospital system. Consultation cannot be sent.",
+            visitInfo: "Last completed appointment linked to this consultation:",
+            visitDate: "📅 Date:",
+            visitTime: "🕒 Time:",
+            visitDepartment: "🏥 Department:",
+            visitOffice: "📍 Location:",
+            tabNew: "New Consultation",
+            tabHistory: "My Previous Consultations",
+            lblType: "Consultation Type",
+            typeDefault: "-- Choose consultation type --",
+            typeFollowup: "Follow-up after previous appointment",
+            typeMedication: "Question about medication or treatment",
+            typeSymptom: "Question about ongoing symptoms",
+            typeReport: "Question about result or medical report",
+            typeGeneral: "General consultation",
+            lblDoctor: "Available Doctor",
+            doctorDefault: "-- Choose doctor --",
+            lblMessage: "Consultation Message",
+            msgPlaceholder: "Write your consultation clearly and briefly",
+            sendBtn: "Send Consultation",
+            fillAll: "Please complete all fields before sending.",
+            sent: "Consultation was sent to the doctor successfully.",
+            verifyFirst: "You must verify the patient record first.",
+            serverError: "An error occurred while sending.",
+            noHistory: "There are no previous consultations for this patient.",
+            consultTypeText: "📂 Consultation Type:",
+            consultDoctorText: "👨‍⚕️ Doctor:",
+            consultMessageText: "📝 Message:",
+            consultReplyText: "💬 Doctor Reply:",
+            consultStatusPending: "Waiting for reply",
+            consultStatusAnswered: "Answered",
+            consultDateText: "📅 Appointment Date:",
+            consultTimeText: "🕒 Appointment Time:",
+            consultDepartmentText: "🏥 Department:",
+            consultOfficeText: "📍 Location:",
+            dir: "ltr"
+        }
+    };
+
+    function showTab(tabName) {
+        document.getElementById('new-consult-section').classList.toggle('hidden', tabName !== 'new');
+        document.getElementById('history-section').classList.toggle('hidden', tabName !== 'history');
+
+        document.getElementById('tab-new-btn').classList.toggle('active', tabName === 'new');
+        document.getElementById('tab-history-btn').classList.toggle('active', tabName === 'history');
+    }
+
+    function setLanguage(lang) {
+        localStorage.setItem('lang', lang);
+        const t = translations[lang];
+        const html = document.getElementById('main-html');
+        html.lang = lang;
+        html.dir = t.dir;
+
+        document.getElementById('page-title').innerText = t.title;
+        document.getElementById('nav-home').innerText = t.navHome;
+        document.getElementById('nav-bookings').innerText = t.navBookings;
+        document.getElementById('page-heading').innerText = t.heading;
+        document.getElementById('page-subtitle').innerText = t.subtitle;
+        document.getElementById('lbl-name').innerText = t.lblName;
+        document.getElementById('patientName').placeholder = t.namePlaceholder;
+        document.getElementById('lbl-id').innerText = t.lblID;
+        document.getElementById('patientID').placeholder = t.idPlaceholder;
+        document.getElementById('verifyBtn').innerText = t.verifyBtn;
+        document.getElementById('tab-new-btn').innerText = t.tabNew;
+        document.getElementById('tab-history-btn').innerText = t.tabHistory;
+        document.getElementById('lbl-type').innerText = t.lblType;
+        document.getElementById('lbl-doctor').innerText = t.lblDoctor;
+        document.getElementById('lbl-message').innerText = t.lblMessage;
+        document.getElementById('consultMessage').placeholder = t.msgPlaceholder;
+        document.getElementById('sendBtn').innerText = t.sendBtn;
+
+        const typeSelect = document.getElementById('consultType');
+        typeSelect.innerHTML = `
+            <option value="">${t.typeDefault}</option>
+            <option value="followup">${t.typeFollowup}</option>
+            <option value="medication">${t.typeMedication}</option>
+            <option value="symptom">${t.typeSymptom}</option>
+            <option value="report">${t.typeReport}</option>
+            <option value="general">${t.typeGeneral}</option>
+        `;
+    }
+
+    async function verifyPatient() {
+        const lang = localStorage.getItem('lang') || 'ar';
+        const t = translations[lang];
+
+        const name = document.getElementById('patientName').value.trim();
+        const nationalID = document.getElementById('patientID').value.trim();
+        const verifyMessage = document.getElementById('verifyMessage');
+        const visitInfo = document.getElementById('visitInfo');
+
+        verifyMessage.innerHTML = '';
+        visitInfo.innerHTML = '';
+        document.getElementById('step2').classList.add('hidden');
+        verifiedPatientData = null;
+
+        if (!name || !nationalID) {
+            verifyMessage.innerHTML = `<div class="error-box">${t.fillAll}</div>`;
+            return;
+        }
+
+        try {
+            const snapshot = await db.collection("bookings")
+                .where("patient", "==", name)
+                .where("nationalID", "==", nationalID)
+                .where("status", "==", "completed")
+                .get();
+
+            if (snapshot.empty) {
+                verifyMessage.innerHTML = `<div class="error-box">${t.notFound}</div>`;
+                return;
+            }
+
+            const visits = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+            visits.sort((a, b) => {
+                const aTime = a.timestamp?.seconds || 0;
+                const bTime = b.timestamp?.seconds || 0;
+                return bTime - aTime;
+            });
+
+            const latestVisit = visits[0];
+
+            verifiedPatientData = {
+                patient: name,
+                nationalID: nationalID,
+                date: latestVisit.date || "",
+                time: latestVisit.time || "",
+                department: latestVisit.department || "",
+                departmentId: latestVisit.departmentId || "",
+                office: latestVisit.office || "",
+                doctorId: latestVisit.doctorId || "",
+                doctor: latestVisit.doctor || ""
+            };
+
+            const doctorSelect = document.getElementById('doctorSelect');
+            doctorSelect.innerHTML = `<option value="">${t.doctorDefault}</option>`;
+
+            if (latestVisit.doctorId && latestVisit.doctor) {
+                doctorSelect.innerHTML += `
+                    <option value="${latestVisit.doctorId}" data-name="${latestVisit.doctor}">
+                        ${latestVisit.doctor}
+                    </option>
+                `;
+                doctorSelect.value = latestVisit.doctorId;
+            }
+
+            verifyMessage.innerHTML = `<div class="success-box">${t.found}</div>`;
+
+            visitInfo.innerHTML = `
+                <div class="visit-box">
+                    <strong>${t.visitInfo}</strong><br>
+                    ${t.visitDate} <strong>${verifiedPatientData.date || '---'}</strong><br>
+                    ${t.visitTime} <strong>${verifiedPatientData.time || '---'}</strong><br>
+                    ${t.visitDepartment} <strong>${verifiedPatientData.department || '---'}</strong><br>
+                    ${t.visitOffice} <strong>${verifiedPatientData.office || '---'}</strong>
+                </div>
+            `;
+
+            document.getElementById('step2').classList.remove('hidden');
+            showTab('new');
+            loadMyConsultations();
+
+        } catch (error) {
+            verifyMessage.innerHTML = `<div class="error-box">${t.serverError}</div>`;
+            console.error(error);
+        }
+    }
+
+    async function sendConsultation() {
+        const lang = localStorage.getItem('lang') || 'ar';
+        const t = translations[lang];
+
+        const sendMessageBox = document.getElementById('sendMessage');
+        sendMessageBox.innerHTML = '';
+
+        if (!verifiedPatientData) {
+            sendMessageBox.innerHTML = `<div class="error-box">${t.verifyFirst}</div>`;
+            return;
+        }
+
+        const consultationType = document.getElementById('consultType').value;
+        const doctorId = document.getElementById('doctorSelect').value;
+        const selectedDoctorOption = document.getElementById('doctorSelect').selectedOptions[0];
+        const doctorName = selectedDoctorOption ? selectedDoctorOption.getAttribute('data-name') : "";
+        const message = document.getElementById('consultMessage').value.trim();
+
+        if (!consultationType || !doctorId || !doctorName || !message) {
+            sendMessageBox.innerHTML = `<div class="error-box">${t.fillAll}</div>`;
+            return;
+        }
+
+        try {
+            await db.collection("consultations").add({
+                patient: verifiedPatientData.patient,
+                nationalID: verifiedPatientData.nationalID,
+
+                doctorId: doctorId,
+                doctor: doctorName,
+                departmentId: verifiedPatientData.departmentId || "",
+
+                consultationType: consultationType,
+                message: message,
+                reply: "",
+                status: "pending",
+
+                appointmentDate: verifiedPatientData.date || "",
+                appointmentTime: verifiedPatientData.time || "",
+                appointmentDepartment: verifiedPatientData.department || "",
+                appointmentOffice: verifiedPatientData.office || "",
+
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            sendMessageBox.innerHTML = `<div class="success-box">${t.sent}</div>`;
+            document.getElementById('consultType').value = "";
+            document.getElementById('consultMessage').value = "";
+
+            loadMyConsultations();
+
+        } catch (error) {
+            sendMessageBox.innerHTML = `<div class="error-box">${t.serverError}</div>`;
+            console.error(error);
+        }
+    }
+
+    async function loadMyConsultations() {
+        const lang = localStorage.getItem('lang') || 'ar';
+        const t = translations[lang];
+        const container = document.getElementById('consultationHistory');
+
+        if (!verifiedPatientData) {
+            container.innerHTML = `<div class="empty-box">${t.noHistory}</div>`;
+            return;
+        }
+
+        try {
+            const snapshot = await db.collection("consultations")
+                .where("patient", "==", verifiedPatientData.patient)
+                .where("nationalID", "==", verifiedPatientData.nationalID)
+                .get();
+
+            const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+            docs.sort((a, b) => {
+                const aTime = a.createdAt?.seconds || 0;
+                const bTime = b.createdAt?.seconds || 0;
+                return bTime - aTime;
+            });
+
+            if (docs.length === 0) {
+                container.innerHTML = `<div class="empty-box">${t.noHistory}</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+
+            docs.forEach(d => {
+                const isAnswered = d.status === "answered";
+                const badgeText = isAnswered ? t.consultStatusAnswered : t.consultStatusPending;
+                const badgeClass = isAnswered ? "answered" : "pending";
+
+                container.innerHTML += `
+                    <div class="history-card">
+                        <span class="badge ${badgeClass}">${badgeText}</span>
+                        <h4>${d.doctor || '---'}</h4>
+                        <p>${t.consultTypeText} <strong>${d.consultationType || '---'}</strong></p>
+                        <p>${t.consultDateText} <strong>${d.appointmentDate || '---'}</strong></p>
+                        <p>${t.consultTimeText} <strong>${d.appointmentTime || '---'}</strong></p>
+                        <p>${t.consultDepartmentText} <strong>${d.appointmentDepartment || '---'}</strong></p>
+                        <p>${t.consultOfficeText} <strong>${d.appointmentOffice || '---'}</strong></p>
+                        <p>${t.consultMessageText} <strong>${d.message || '---'}</strong></p>
+                        ${d.reply ? `
+                            <div class="reply-box">
+                                <strong>${t.consultReplyText}</strong><br>
+                                ${d.reply}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+        } catch (error) {
+            container.innerHTML = `<div class="empty-box">${t.noHistory}</div>`;
+            console.error(error);
+        }
+    }
+
+    const savedLang = localStorage.getItem('lang') || 'ar';
+    setLanguage(savedLang);
+</script>
+
+</body>
+</html>

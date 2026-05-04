@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HASTANE - Karabük Sağlık Sistemi</title>
+    <style>
+:root {
+    --primary: #0B4F6C;      /* أزرق طبي موثوق */
+    --secondary: #2C7DA0;    /* أزرق أفتح */
+    --accent: #E6F4F1;       /* أخضر/أزرق فاتح للخلفيات */
+    --bg: #F7FAFC;           /* خلفية نظيفة */
+    --white: #ffffff;
+    --text: #1F2933;
+    --muted: #6B7280;
+    --border: #DDE7EA;
+}
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            padding: 16px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+
+        .nav-btns {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btns a,
+        .lang-btn {
+            text-decoration: none;
+            border-radius: 999px;
+            padding: 9px 15px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-staff {
+            background: var(--primary) !important;
+            color: white !important;
+            border-color: var(--primary) !important;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 6px;
+        }
+
+        .hero {
+            padding: 70px 7% 95px;
+            background:
+                radial-gradient(circle at top left, rgba(31,111,91,0.16), transparent 35%),
+                linear-gradient(135deg, #f8fffd 0%, #e9f6f2 100%);
+        }
+
+        .hero-grid {
+            max-width: 1180px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 4vw, 4rem);
+            line-height: 1.15;
+            margin: 0 0 20px;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 1.08rem;
+            line-height: 1.9;
+            max-width: 680px;
+            margin-bottom: 28px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .main-btn {
+            text-decoration: none;
+            background: var(--primary);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 14px;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(15,61,53,0.18);
+        }
+
+        .outline-btn {
+            text-decoration: none;
+            background: white;
+            color: var(--primary);
+            padding: 14px 22px;
+            border-radius: 14px;
+            font-weight: 800;
+            border: 1px solid var(--border);
+        }
+
+        .hero-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: 0 25px 60px rgba(15,61,53,0.08);
+        }
+
+        .panel-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 20px;
+        }
+
+        .panel-row:last-child {
+            border-bottom: none;
+        }
+
+        .panel-row strong {
+            color: var(--primary);
+        }
+
+        .panel-row span {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        #nobetci-alert {
+            display: none;
+            background: #e9f7ef;
+            color: #0f5132;
+            padding: 14px 7%;
+            text-align: center;
+            font-weight: 800;
+            border-bottom: 1px solid #cfe8d8;
+        }
+
+        .section {
+            max-width: 1180px;
+            margin: 70px auto;
+            padding: 0 20px;
+        }
+
+        .section-head {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section-head h2 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin: 0 0 10px;
+        }
+
+        .section-head p {
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .service-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 26px;
+            text-decoration: none;
+            color: var(--text);
+            min-height: 230px;
+            transition: 0.25s;
+            box-shadow: 0 12px 30px rgba(15,61,53,0.04);
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--secondary);
+            box-shadow: 0 20px 45px rgba(15,61,53,0.09);
+        }
+
+        .service-icon {
+            width: 54px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: var(--accent);
+            font-size: 1.7rem;
+            margin-bottom: 20px;
+        }
+
+        .service-card h3 {
+            color: var(--primary);
+            margin: 0 0 12px;
+            font-size: 1.25rem;
+        }
+
+        .service-card p {
+            color: var(--muted);
+            line-height: 1.75;
+            margin: 0 0 18px;
+        }
+
+        .service-card span {
+            color: var(--secondary);
+            font-weight: 900;
+        }
+
+        .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .trust-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 24px;
+        }
+
+        .trust-item h3 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .trust-item p {
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 35px 7%;
+            margin-top: 80px;
+        }
+
+        footer p {
+            margin: 8px 0 0;
+            color: #d7e7e2;
+        }
+
+        @media (max-width: 900px) {
+            .hero-grid,
+            .services-grid,
+            .trust-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .hero {
+                padding-top: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="nobetci-alert"></div>
+
+<header>
+    <div class="logo">HASTANE</div>
+
+    <div class="nav-btns">
+        <div class="lang-switcher">
+            <button class="lang-btn" onclick="setLanguage('ar')">AR</button>
+            <button class="lang-btn" onclick="setLanguage('tr')">TR</button>
+            <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+        </div>
+        <a href="my-bookings.html" id="nav-bookings">حجوزاتي</a>
+        <a href="login.html" class="btn-staff" id="nav-staff">دخول الموظفين</a>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-grid">
+        <div>
+            <div class="hero-badge" id="hero-badge">نظام صحي رقمي في كارابوك</div>
+            <h1 id="hero-title">رعاية طبية منظمة تبدأ من حجز موعدك بسهولة</h1>
+            <p id="hero-desc">
+                منصة تساعدك على حجز المواعيد، متابعة الاستشارات الطبية، عرض نتائج التحاليل والصور، ومعرفة الصيدليات المناوبة من مكان واحد.
+            </p>
+
+            <div class="hero-actions">
+                <a href="booking.html" class="main-btn" id="hero-book-btn">احجز موعد الآن</a>
+                <a href="consultation.html" class="outline-btn" id="hero-consult-btn">استشارة طبية</a>
+            </div>
+        </div>
+
+        <div class="hero-panel">
+            <div class="panel-row">
+                <strong id="panel-1-title">حجز المواعيد</strong>
+                <span id="panel-1-desc">اختيار الطبيب والوقت</span>
+            </div>
+            <div class="panel-row">
+                <strong id="panel-2-title">الاستشارات</strong>
+                <span id="panel-2-desc">متابعة بعد الكشف</span>
+            </div>
+            <div class="panel-row">
+                <strong id="panel-3-title">النتائج الطبية</strong>
+                <span id="panel-3-desc">تحاليل وصور شعاعية</span>
+            </div>
+            <div class="panel-row">
+                <strong id="panel-4-title">الصيدليات</strong>
+                <span id="panel-4-desc">معلومات محدثة</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2 id="services-title">الخدمات الأساسية</h2>
+        <p id="services-desc">كل ما يحتاجه المريض للوصول إلى الخدمة الطبية بشكل واضح ومنظم.</p>
+    </div>
+
+    <div class="services-grid">
+        <a href="booking.html" class="service-card">
+            <div class="service-icon">📅</div>
+            <h3 id="card-booking-title">حجز موعد</h3>
+            <p id="card-booking-desc">اختر القسم والطبيب والوقت المناسب ثم أكد حجزك بسهولة.</p>
+            <span id="card-booking-link">الانتقال للحجز ←</span>
+        </a>
+
+        <a href="consultation.html" class="service-card">
+            <div class="service-icon">🩺</div>
+            <h3 id="card-consult-title">استشارات طبية</h3>
+            <p id="card-consult-desc">خدمة متابعة للمرضى الذين لديهم كشف مكتمل سابقًا.</p>
+            <span id="card-consult-link">فتح الاستشارات ←</span>
+        </a>
+
+        <a href="medical-files.html" class="service-card">
+            <div class="service-icon">🧾</div>
+            <h3 id="card-files-title">نتائجي الطبية</h3>
+            <p id="card-files-desc">عرض التحاليل والصور والتقارير التي أضافها الطبيب.</p>
+            <span id="card-files-link">عرض النتائج ←</span>
+        </a>
+
+        <a href="pharmacies.html" class="service-card">
+            <div class="service-icon">⚕️</div>
+            <h3 id="card-pharmacy-title">دليل الصيدليات</h3>
+            <p id="card-pharmacy-desc">تعرف على الصيدليات المفتوحة والمناوبة في المدينة.</p>
+            <span id="card-pharmacy-link">عرض الصيدليات ←</span>
+        </a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2 id="trust-title">لماذا هذه المنصة؟</h2>
+        <p id="trust-desc">تم تنظيم الخدمات لتقليل الازدحام وتسهيل الوصول للمعلومات الطبية.</p>
+    </div>
+
+    <div class="trust-grid">
+        <div class="trust-item">
+            <h3 id="trust-1-title">وصول واضح</h3>
+            <p id="trust-1-desc">كل خدمة لها بوابة مستقلة لتقليل التشتت أثناء الاستخدام.</p>
+        </div>
+
+        <div class="trust-item">
+            <h3 id="trust-2-title">متابعة طبية</h3>
+            <p id="trust-2-desc">يمكن للمريض إرسال استشارة بعد انتهاء الكشف من الطبيب.</p>
+        </div>
+
+        <div class="trust-item">
+            <h3 id="trust-3-title">نتائج محفوظة</h3>
+            <p id="trust-3-desc">يستطيع الطبيب إضافة التحاليل والصور ليستعرضها المريض لاحقًا.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <strong>HASTANE</strong>
+    <p id="footer-text">نظام صحي رقمي لإدارة المواعيد والاستشارات والنتائج الطبية.</p>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBuh7fxKA8E3vJ4KOk9l7JGkgHIrZJU9Ko",
+        authDomain: "sagliksitesi-4f854.firebaseapp.com",
+        projectId: "sagliksitesi-4f854",
+        storageBucket: "sagliksitesi-4f854.firebasestorage.app",
+        messagingSenderId: "68294057362",
+        appId: "1:68294057362:web:fa3774fdfff4552bc2354b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const content = {
+        ar: {
+            dir: "rtl",
+            navBookings: "حجوزاتي",
+            navStaff: "دخول الموظفين",
+            badge: "نظام صحي رقمي في كارابوك",
+            heroTitle: "رعاية طبية منظمة تبدأ من حجز موعدك بسهولة",
+            heroDesc: "منصة تساعدك على حجز المواعيد، متابعة الاستشارات الطبية، عرض نتائج التحاليل والصور، ومعرفة الصيدليات المناوبة من مكان واحد.",
+            bookBtn: "احجز موعد الآن",
+            consultBtn: "استشارة طبية",
+            panel1: "حجز المواعيد",
+            panel1Desc: "اختيار الطبيب والوقت",
+            panel2: "الاستشارات",
+            panel2Desc: "متابعة بعد الكشف",
+            panel3: "النتائج الطبية",
+            panel3Desc: "تحاليل وصور شعاعية",
+            panel4: "الصيدليات",
+            panel4Desc: "معلومات محدثة",
+            servicesTitle: "الخدمات الأساسية",
+            servicesDesc: "كل ما يحتاجه المريض للوصول إلى الخدمة الطبية بشكل واضح ومنظم.",
+            bookingTitle: "حجز موعد",
+            bookingDesc: "اختر القسم والطبيب والوقت المناسب ثم أكد حجزك بسهولة.",
+            bookingLink: "الانتقال للحجز ←",
+            consultTitle: "استشارات طبية",
+            consultDesc: "خدمة متابعة للمرضى الذين لديهم كشف مكتمل سابقًا.",
+            consultLink: "فتح الاستشارات ←",
+            filesTitle: "نتائجي الطبية",
+            filesDesc: "عرض التحاليل والصور والتقارير التي أضافها الطبيب.",
+            filesLink: "عرض النتائج ←",
+            pharmacyTitle: "دليل الصيدليات",
+            pharmacyDesc: "تعرف على الصيدليات المفتوحة والمناوبة في المدينة.",
+            pharmacyLink: "عرض الصيدليات ←",
+            trustTitle: "لماذا هذه المنصة؟",
+            trustDesc: "تم تنظيم الخدمات لتقليل الازدحام وتسهيل الوصول للمعلومات الطبية.",
+            trust1Title: "وصول واضح",
+            trust1Desc: "كل خدمة لها بوابة مستقلة لتقليل التشتت أثناء الاستخدام.",
+            trust2Title: "متابعة طبية",
+            trust2Desc: "يمكن للمريض إرسال استشارة بعد انتهاء الكشف من الطبيب.",
+            trust3Title: "نتائج محفوظة",
+            trust3Desc: "يستطيع الطبيب إضافة التحاليل والصور ليستعرضها المريض لاحقًا.",
+            footer: "نظام صحي رقمي لإدارة المواعيد والاستشارات والنتائج الطبية.",
+            alertPrefix: "📢 الصيدلية المناوبة الآن: "
+        },
+        tr: {
+            dir: "ltr",
+            navBookings: "Randevularım",
+            navStaff: "Personel Girişi",
+            badge: "Karabük Dijital Sağlık Sistemi",
+            heroTitle: "Düzenli sağlık hizmeti, kolay randevu ile başlar",
+            heroDesc: "Randevu alma, tıbbi danışma, sonuç ve görüntüleri görüntüleme, nöbetçi eczanelere erişim tek platformda.",
+            bookBtn: "Randevu Al",
+            consultBtn: "Tıbbi Danışma",
+            panel1: "Randevular",
+            panel1Desc: "Doktor ve saat seçimi",
+            panel2: "Danışmalar",
+            panel2Desc: "Muayene sonrası takip",
+            panel3: "Tıbbi Sonuçlar",
+            panel3Desc: "Tahlil ve görüntüler",
+            panel4: "Eczaneler",
+            panel4Desc: "Güncel bilgiler",
+            servicesTitle: "Temel Hizmetler",
+            servicesDesc: "Hastanın sağlık hizmetlerine düzenli ve kolay ulaşması için tasarlandı.",
+            bookingTitle: "Randevu Al",
+            bookingDesc: "Bölüm, doktor ve uygun saati seçerek randevunuzu onaylayın.",
+            bookingLink: "Randevuya git →",
+            consultTitle: "Tıbbi Danışma",
+            consultDesc: "Muayenesi tamamlanan hastalar için takip danışma hizmeti.",
+            consultLink: "Danışmayı aç →",
+            filesTitle: "Tıbbi Sonuçlarım",
+            filesDesc: "Doktorun eklediği tahlil, görüntü ve raporları görüntüleyin.",
+            filesLink: "Sonuçları göster →",
+            pharmacyTitle: "Eczane Rehberi",
+            pharmacyDesc: "Şehirdeki açık ve nöbetçi eczaneleri öğrenin.",
+            pharmacyLink: "Eczaneleri göster →",
+            trustTitle: "Neden bu platform?",
+            trustDesc: "Hizmetler yoğunluğu azaltmak ve sağlık bilgilerine erişimi kolaylaştırmak için düzenlendi.",
+            trust1Title: "Net erişim",
+            trust1Desc: "Her hizmet, kullanım sırasında karışıklığı azaltan ayrı bir alanda sunulur.",
+            trust2Title: "Tıbbi takip",
+            trust2Desc: "Hasta, doktor muayenesi tamamlandıktan sonra danışma gönderebilir.",
+            trust3Title: "Kayıtlı sonuçlar",
+            trust3Desc: "Doktor tahlil ve görüntü ekler, hasta daha sonra görüntüleyebilir.",
+            footer: "Randevu, danışma ve tıbbi sonuç yönetimi için dijital sağlık sistemi.",
+            alertPrefix: "📢 Şu An Nöbetçi Eczane: "
+        },
+        en: {
+            dir: "ltr",
+            navBookings: "My Bookings",
+            navStaff: "Staff Login",
+            badge: "Digital Health System in Karabük",
+            heroTitle: "Organized healthcare starts with an easy appointment",
+            heroDesc: "Book appointments, follow medical consultations, view lab and radiology results, and access on-duty pharmacies from one place.",
+            bookBtn: "Book Appointment",
+            consultBtn: "Medical Consultation",
+            panel1: "Appointments",
+            panel1Desc: "Choose doctor and time",
+            panel2: "Consultations",
+            panel2Desc: "Follow-up after visit",
+            panel3: "Medical Results",
+            panel3Desc: "Lab and radiology files",
+            panel4: "Pharmacies",
+            panel4Desc: "Updated information",
+            servicesTitle: "Main Services",
+            servicesDesc: "Everything a patient needs to access medical services clearly and easily.",
+            bookingTitle: "Book Appointment",
+            bookingDesc: "Choose department, doctor, and suitable time, then confirm your booking.",
+            bookingLink: "Go to booking →",
+            consultTitle: "Medical Consultation",
+            consultDesc: "Follow-up service for patients with a completed visit.",
+            consultLink: "Open consultations →",
+            filesTitle: "My Medical Results",
+            filesDesc: "View lab results, images, and reports added by the doctor.",
+            filesLink: "View results →",
+            pharmacyTitle: "Pharmacy Guide",
+            pharmacyDesc: "Find open and on-duty pharmacies in the city.",
+            pharmacyLink: "View pharmacies →",
+            trustTitle: "Why this platform?",
+            trustDesc: "Services are organized to reduce crowding and simplify access to medical information.",
+            trust1Title: "Clear access",
+            trust1Desc: "Each service has a dedicated gateway to reduce confusion during use.",
+            trust2Title: "Medical follow-up",
+            trust2Desc: "Patients can send consultations after the doctor completes the visit.",
+            trust3Title: "Saved results",
+            trust3Desc: "Doctors can add lab and imaging files for patients to review later.",
+            footer: "A digital health system for appointments, consultations, and medical results.",
+            alertPrefix: "📢 Pharmacy on duty now: "
+        }
+    };
+
+    function setLanguage(lang) {
+        localStorage.setItem('lang', lang);
+        const t = content[lang];
+        const html = document.getElementById('main-html');
+
+        html.lang = lang;
+        html.dir = t.dir;
+
+        document.getElementById('nav-bookings').innerText = t.navBookings;
+        document.getElementById('nav-staff').innerText = t.navStaff;
+        document.getElementById('hero-badge').innerText = t.badge;
+        document.getElementById('hero-title').innerText = t.heroTitle;
+        document.getElementById('hero-desc').innerText = t.heroDesc;
+        document.getElementById('hero-book-btn').innerText = t.bookBtn;
+        document.getElementById('hero-consult-btn').innerText = t.consultBtn;
+
+        document.getElementById('panel-1-title').innerText = t.panel1;
+        document.getElementById('panel-1-desc').innerText = t.panel1Desc;
+        document.getElementById('panel-2-title').innerText = t.panel2;
+        document.getElementById('panel-2-desc').innerText = t.panel2Desc;
+        document.getElementById('panel-3-title').innerText = t.panel3;
+        document.getElementById('panel-3-desc').innerText = t.panel3Desc;
+        document.getElementById('panel-4-title').innerText = t.panel4;
+        document.getElementById('panel-4-desc').innerText = t.panel4Desc;
+
+        document.getElementById('services-title').innerText = t.servicesTitle;
+        document.getElementById('services-desc').innerText = t.servicesDesc;
+
+        document.getElementById('card-booking-title').innerText = t.bookingTitle;
+        document.getElementById('card-booking-desc').innerText = t.bookingDesc;
+        document.getElementById('card-booking-link').innerText = t.bookingLink;
+
+        document.getElementById('card-consult-title').innerText = t.consultTitle;
+        document.getElementById('card-consult-desc').innerText = t.consultDesc;
+        document.getElementById('card-consult-link').innerText = t.consultLink;
+
+        document.getElementById('card-files-title').innerText = t.filesTitle;
+        document.getElementById('card-files-desc').innerText = t.filesDesc;
+        document.getElementById('card-files-link').innerText = t.filesLink;
+
+        document.getElementById('card-pharmacy-title').innerText = t.pharmacyTitle;
+        document.getElementById('card-pharmacy-desc').innerText = t.pharmacyDesc;
+        document.getElementById('card-pharmacy-link').innerText = t.pharmacyLink;
+
+        document.getElementById('trust-title').innerText = t.trustTitle;
+        document.getElementById('trust-desc').innerText = t.trustDesc;
+        document.getElementById('trust-1-title').innerText = t.trust1Title;
+        document.getElementById('trust-1-desc').innerText = t.trust1Desc;
+        document.getElementById('trust-2-title').innerText = t.trust2Title;
+        document.getElementById('trust-2-desc').innerText = t.trust2Desc;
+        document.getElementById('trust-3-title').innerText = t.trust3Title;
+        document.getElementById('trust-3-desc').innerText = t.trust3Desc;
+
+        document.getElementById('footer-text').innerText = t.footer;
+
+        loadPharmacyAlert(lang);
+    }
+
+    function loadPharmacyAlert(lang) {
+        db.collection("settings").doc("pharmacy").onSnapshot((doc) => {
+            if (doc.exists) {
+                const data = doc.data();
+                const alertBox = document.getElementById('nobetci-alert');
+                alertBox.style.display = 'block';
+                alertBox.innerHTML = `${content[lang].alertPrefix} ${data.name} | <a href="${data.location}" target="_blank" style="color:#0f5132;">Link 📍</a>`;
+            }
+        });
+    }
+
+    const savedLang = localStorage.getItem('lang') || 'ar';
+    setLanguage(savedLang);
+</script>
+
+</body>
+</html>

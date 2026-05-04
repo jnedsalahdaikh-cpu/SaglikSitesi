@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">تسجيل الدخول - HASTANE</title>
+    <style>
+        :root { --primary: #1b4332; --bg: #f8f9fa; }
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: var(--bg); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            flex-direction: column;
+            transition: 0.3s;
+        }
+        
+        .lang-switcher { display: flex; gap: 5px; margin-bottom: 20px; }
+        .lang-btn { cursor: pointer; border: 1px solid #ddd; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; background: #fff; font-weight: bold; }
+        .lang-btn:hover { background: #d8f3dc; }
+
+        .login-card { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            width: 350px; 
+            text-align: center; 
+        }
+
+        .logo-area { font-size: 2rem; font-weight: bold; color: var(--primary); margin-bottom: 20px; }
+
+        input { 
+            width: 100%; padding: 12px; margin: 10px 0; 
+            border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; 
+        }
+
+        button { 
+            width: 100%; padding: 12px; background: var(--primary); 
+            color: white; border: none; border-radius: 10px; 
+            cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.3s;
+        }
+
+        button:hover { background: #2d6a4f; }
+
+        .error { color: #e74c3c; font-size: 0.85rem; display: none; margin-top: 10px; }
+
+        .back-link { margin-top: 20px; text-decoration: none; color: #666; font-size: 0.9rem; }
+
+        @media (max-width: 600px) {
+            .login-card { 
+                width: 90%; 
+                padding: 25px; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="lang-switcher">
+    <button class="lang-btn" onclick="setLanguage('ar')">AR</button>
+    <button class="lang-btn" onclick="setLanguage('tr')">TR</button>
+    <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+</div>
+
+<div class="login-card">
+    <div class="logo-area">🏥 HASTANE</div>
+    <h3 id="staff-header" style="color: #333; margin-bottom: 20px;">دخول الموظفين</h3>
+    
+    <input type="email" id="email" placeholder="البريد الإلكتروني">
+    <input type="password" id="password" placeholder="كلمة المرور">
+    
+    <p id="errorMsg" class="error">خطأ في البريد أو كلمة المرور!</p>
+    
+    <button id="loginBtn" onclick="login()">دخول</button>
+</div>
+
+<a href="index.html" class="back-link" id="back-link">← العودة للصفحة الرئيسية</a>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBuh7fxKA8E3vJ4KOk9l7JGkgHIrZJU9Ko",
+        authDomain: "sagliksitesi-4f854.firebaseapp.com",
+        projectId: "sagliksitesi-4f854",
+        storageBucket: "sagliksitesi-4f854.firebasestorage.app",
+        messagingSenderId: "68294057362",
+        appId: "1:68294057362:web:fa3774fdfff4552bc2354b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    const translations = {
+        ar: {
+            title: "تسجيل الدخول - HASTANE",
+            staffHeader: "دخول الموظفين",
+            email: "البريد الإلكتروني",
+            pass: "كلمة المرور",
+            loginBtn: "دخول",
+            error: "خطأ في البريد أو كلمة المرور!",
+            back: "← العودة للصفحة الرئيسية",
+            check: "جاري التحقق...",
+            alert: "الرجاء إدخال البيانات كاملة",
+            doctorNotFound: "هذا الحساب ليس مربوطًا بطبيب معروف داخل النظام",
+            dir: "rtl"
+        },
+        tr: {
+            title: "Giriş Yap - HASTANE",
+            staffHeader: "Personel Girişi",
+            email: "E-posta",
+            pass: "Şifre",
+            loginBtn: "Giriş Yap",
+            error: "Hatalı e-posta veya şifre!",
+            back: "← Ana Sayfaya Dön",
+            check: "Kontrol ediliyor...",
+            alert: "Lütfen tüm bilgileri doldurun",
+            doctorNotFound: "Bu hesap sistemde tanımlı bir doktorla eşleşmiyor",
+            dir: "ltr"
+        },
+        en: {
+            title: "Login - HASTANE",
+            staffHeader: "Staff Login",
+            email: "Email Address",
+            pass: "Password",
+            loginBtn: "Login",
+            error: "Invalid email or password!",
+            back: "← Back to Home Page",
+            check: "Verifying...",
+            alert: "Please fill in all fields",
+            doctorNotFound: "This account is not linked to a known doctor in the system",
+            dir: "ltr"
+        }
+    };
+
+    const doctorAccounts = {
+        "ahmet.eye@hospital.com": {
+            doctorId: "doc_ahmet_eye",
+            doctorName: "Dr. Ahmet Kaya",
+            departmentId: "eye"
+        },
+        "sarah.eye@hospital.com": {
+            doctorId: "doc_sarah_eye",
+            doctorName: "Dr. Sarah Demir",
+            departmentId: "eye"
+        },
+        "mehmet.child@hospital.com": {
+            doctorId: "doc_mehmet_child",
+            doctorName: "Dr. Mehmet Yılmaz",
+            departmentId: "child"
+        },
+        "meryem.ent@hospital.com": {
+            doctorId: "doc_meryem_ent",
+            doctorName: "Dr. Meryem Kaya",
+            departmentId: "ent"
+        },
+        "elev.obgyn@hospital.com": {
+            doctorId: "doc_elev_obgyn",
+            doctorName: "Dr. Elev Arslan",
+            departmentId: "obgyn"
+        },
+        "bahar.physio@hospital.com": {
+            doctorId: "doc_bahar_physio",
+            doctorName: "Dr. Bahar Aydın",
+            departmentId: "physio"
+        },
+        "can.internal@hospital.com": {
+            doctorId: "doc_can_internal",
+            doctorName: "Dr. Can Öztürk",
+            departmentId: "internal"
+        },
+        "cuneyt.neuro@hospital.com": {
+            doctorId: "doc_cuneyt_neuro",
+            doctorName: "Dr. Cüneyt Yılmaz",
+            departmentId: "neuro"
+        },
+        "ahmet.ortho@hospital.com": {
+            doctorId: "doc_ahmet_ortho",
+            doctorName: "Dr. Ahmet Demir",
+            departmentId: "ortho"
+        }
+    };
+
+    function setLanguage(lang) {
+        localStorage.setItem('lang', lang);
+        const t = translations[lang];
+        const html = document.getElementById('main-html');
+        
+        html.dir = t.dir;
+        html.lang = lang;
+        
+        document.getElementById('page-title').innerText = t.title;
+        document.getElementById('staff-header').innerText = t.staffHeader;
+        document.getElementById('email').placeholder = t.email;
+        document.getElementById('password').placeholder = t.pass;
+        document.getElementById('loginBtn').innerText = t.loginBtn;
+        document.getElementById('errorMsg').innerText = t.error;
+        document.getElementById('back-link').innerText = t.back;
+    }
+
+    function login() {
+        const lang = localStorage.getItem('lang') || 'ar';
+        const t = translations[lang];
+        
+        const email = document.getElementById('email').value.trim().toLowerCase();
+        const pass = document.getElementById('password').value;
+        const btn = document.getElementById('loginBtn');
+        const errorMsg = document.getElementById('errorMsg');
+
+        if (!email || !pass) {
+            alert(t.alert);
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = t.check;
+        errorMsg.style.display = 'none';
+
+        auth.signInWithEmailAndPassword(email, pass)
+            .then(() => {
+                localStorage.removeItem('role');
+                localStorage.removeItem('doctorId');
+                localStorage.removeItem('doctorName');
+                localStorage.removeItem('departmentId');
+
+                if (email.includes("admin")) {
+                    localStorage.setItem('role', 'admin');
+                    location.href = 'dashboard-admin.html';
+                    return;
+                }
+
+                const doctorData = doctorAccounts[email];
+
+                if (!doctorData) {
+                    alert(t.doctorNotFound);
+                    auth.signOut();
+                    btn.disabled = false;
+                    btn.innerText = t.loginBtn;
+                    return;
+                }
+
+                localStorage.setItem('role', 'doctor');
+                localStorage.setItem('doctorId', doctorData.doctorId);
+                localStorage.setItem('doctorName', doctorData.doctorName);
+                localStorage.setItem('departmentId', doctorData.departmentId);
+
+                location.href = 'dashboard-doctor.html';
+            })
+            .catch(() => {
+                errorMsg.style.display = 'block';
+                btn.disabled = false;
+                btn.innerText = t.loginBtn;
+            });
+    }
+
+    const savedLang = localStorage.getItem('lang') || 'ar';
+    setLanguage(savedLang);
+</script>
+
+</body>
+</html>

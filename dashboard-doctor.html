@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <title id="page-title">لوحة الطبيب - HASTANE</title>
+    <style>
+        :root {
+            --primary: #1b4332;
+            --secondary: #2d6a4f;
+            --bg: #f0f4f3;
+            --white: #fff;
+            --muted: #666;
+            --border: #e8eceb;
+            --danger: #e74c3c;
+            --info: #d8f3dc;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            transition: 0.3s;
+            color: #222;
+        }
+
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            gap: 16px;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .lang-btn {
+            cursor: pointer;
+            border: 1px solid #ffffff44;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid white;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto 50px;
+            padding: 0 20px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-item {
+            background: var(--primary);
+            color: white;
+            padding: 18px 22px;
+            border-radius: 14px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--primary);
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            color: var(--primary);
+            margin: 0 0 18px;
+            font-size: 1.3rem;
+        }
+
+        .list-area {
+            display: grid;
+            gap: 15px;
+        }
+
+        .patient-card,
+        .consult-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            border-right: 6px solid var(--primary);
+        }
+
+        [dir="ltr"] .patient-card,
+        [dir="ltr"] .consult-card {
+            border-right: none;
+            border-left: 6px solid var(--primary);
+        }
+
+        .patient-info h4,
+        .consult-info h4 {
+            margin: 0 0 8px;
+            color: var(--primary);
+            font-size: 1.15rem;
+        }
+
+        .patient-info p,
+        .consult-info p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 180px;
+        }
+
+        .badge {
+            background: var(--info);
+            color: var(--primary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .badge.pending {
+            background: #fff4db;
+            color: #8a5a00;
+        }
+
+        .badge.answered {
+            background: #eafaf0;
+            color: #1f7a42;
+        }
+
+        .btn-done,
+        .btn-reply {
+            background: none;
+            border: 1px solid #ddd;
+            color: #666;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-done:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .btn-reply:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .reply-area {
+            margin-top: 14px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .reply-area textarea,
+        .upload-form textarea {
+            width: 100%;
+            min-height: 100px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        .empty-box {
+            text-align: center;
+            color: #888;
+            background: white;
+            border: 1px dashed #d8d8d8;
+            border-radius: 16px;
+            padding: 35px 20px;
+        }
+
+        .hidden { display: none; }
+
+        .upload-form {
+            max-width: 700px;
+        }
+
+        .upload-form label {
+            display: block;
+            margin: 14px 5px 5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .upload-form input,
+        .upload-form select {
+            width: 100%;
+            padding: 13px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+
+        .upload-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .message-box {
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 15px;
+            line-height: 1.7;
+            font-weight: 600;
+        }
+
+        .success-box {
+            background: #ecfdf3;
+            border: 1px solid #b7e4c7;
+            color: #1b4332;
+        }
+
+        .error-box {
+            background: #fff4f4;
+            border: 1px solid #f1c7c7;
+            color: #b42318;
+        }
+
+        .note-box {
+            background: #f7fcf8;
+            border: 1px solid #d8eadf;
+            color: var(--primary);
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 850px) {
+            .top-bar {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-card,
+            .consult-card {
+                flex-direction: column;
+            }
+
+            .card-actions {
+                width: 100%;
+                min-width: unset;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div>
+            <div class="lang-switcher">
+                <button class="lang-btn" onclick="setLanguage('ar')">AR</button>
+                <button class="lang-btn" onclick="setLanguage('tr')">TR</button>
+                <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+            </div>
+            <h2 id="doc-name-display" style="margin:0;">Doctor</h2>
+            <small id="officeDisplay">Loading...</small>
+        </div>
+
+        <button id="btn-logout" class="logout-btn" onclick="logout()">خروج</button>
+    </div>
+
+    <div class="container">
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span id="txt-stats-appointments">المواعيد النشطة:</span>
+                <span id="appointments-count">0</span>
+            </div>
+            <div class="stat-item">
+                <span id="txt-stats-consults">الاستشارات الجديدة:</span>
+                <span id="consultations-count">0</span>
+            </div>
+            <div class="stat-item">
+                <span id="txt-stats-answered">تم الرد عليها:</span>
+                <span id="answered-count">0</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-appointments-btn" onclick="showTab('appointments')">المواعيد</button>
+            <button class="tab-btn" id="tab-consultations-btn" onclick="showTab('consultations')">الاستشارات الطبية</button>
+            <button class="tab-btn" id="tab-files-btn" onclick="showTab('files')">إضافة التحاليل والصور</button>
+        </div>
+
+        <div id="appointments-section" class="section-card">
+            <h3 class="section-title" id="appointments-title">📋 قائمة المواعيد</h3>
+            <div id="appointmentsList" class="list-area"></div>
+        </div>
+
+        <div id="consultations-section" class="section-card hidden">
+            <h3 class="section-title" id="consultations-title">💬 الاستشارات الطبية</h3>
+            <div id="consultationsList" class="list-area"></div>
+        </div>
+
+        <div id="files-section" class="section-card hidden">
+            <h3 class="section-title" id="files-title">🧾 إضافة التحاليل والصور</h3>
+
+            <div class="note-box" id="files-note">
+                يجب إدخال اسم المريض ورقمه الوطني بدقة حتى لا تختلط الملفات بين المرضى.
+            </div>
+
+            <div class="upload-form">
+                <label id="lbl-file-patient">اسم المريض</label>
+                <input type="text" id="filePatient" placeholder="اسم المريض">
+
+                <label id="lbl-file-id">الرقم الوطني</label>
+                <input type="text" id="fileNationalID" placeholder="T.C. No">
+
+                <label id="lbl-file-type">نوع الملف</label>
+                <select id="fileType">
+                    <option value="">-- اختر نوع الملف --</option>
+                    <option value="analysis">تحليل</option>
+                    <option value="xray">صورة شعاعية</option>
+                    <option value="report">تقرير طبي</option>
+                    <option value="other">ملف آخر</option>
+                </select>
+
+                <label id="lbl-file-title">عنوان الملف</label>
+                <input type="text" id="fileTitle" placeholder="مثال: Chest X-Ray / Blood Test">
+
+                <label id="lbl-file-url">رابط الملف أو الصورة</label>
+                <input type="text" id="fileUrl" placeholder="ضع رابط Google Drive أو رابط الصورة">
+
+                <label id="lbl-file-note">ملاحظة الطبيب</label>
+                <textarea id="fileNote" placeholder="اكتب ملاحظة قصيرة للمريض"></textarea>
+
+                <button class="upload-btn" id="uploadFileBtn" onclick="addMedicalFile()">إضافة الملف</button>
+
+                <div id="fileMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBuh7fxKA8E3vJ4KOk9l7JGkgHIrZJU9Ko",
+            authDomain: "sagliksitesi-4f854.firebaseapp.com",
+            projectId: "sagliksitesi-4f854",
+            storageBucket: "sagliksitesi-4f854.firebasestorage.app",
+            messagingSenderId: "68294057362",
+            appId: "1:68294057362:web:fa3774fdfff4552bc2354b"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        const doctorId = localStorage.getItem('doctorId');
+        const doctorName = localStorage.getItem('doctorName') || "Doctor";
+        const departmentId = localStorage.getItem('departmentId');
+
+        const translations = {
+            ar: {
+                title: "لوحة الطبيب - HASTANE",
+                logout: "خروج",
+                appointmentsStats: "المواعيد النشطة:",
+                consultsStats: "الاستشارات الجديدة:",
+                answeredStats: "تم الرد عليها:",
+                tabAppointments: "المواعيد",
+                tabConsultations: "الاستشارات الطبية",
+                tabFiles: "إضافة التحاليل والصور",
+                appointmentsTitle: "📋 قائمة المواعيد",
+                consultationsTitle: "💬 الاستشارات الطبية",
+                filesTitle: "🧾 إضافة التحاليل والصور",
+                filesNote: "يجب إدخال اسم المريض ورقمه الوطني بدقة حتى لا تختلط الملفات بين المرضى.",
+                nationalID: "🆔 الرقم الوطني: ",
+                selectedDate: "📅 التاريخ: ",
+                selectedTime: "🕒 الساعة: ",
+                officeText: "📍 الموقع: ",
+                confirmed: "موعد مؤكد",
+                done: "إنهاء الكشف",
+                noAppointments: "لا توجد مواعيد نشطة لهذا الطبيب.",
+                noConsultations: "لا توجد استشارات لهذا الطبيب.",
+                confirmFinish: "هل تريد إنهاء الكشف لهذا المريض؟",
+                finishedSuccess: "تم إنهاء الكشف بنجاح.",
+                consultType: "📂 نوع الاستشارة: ",
+                consultMessage: "📝 الرسالة: ",
+                consultReply: "💬 الرد: ",
+                consultDate: "📅 تاريخ الموعد: ",
+                consultTime: "🕒 وقت الموعد: ",
+                consultDepartment: "🏥 القسم: ",
+                consultOffice: "📍 الموقع: ",
+                placeholderReply: "اكتب الرد الطبي هنا...",
+                replyBtn: "إرسال الرد",
+                pending: "بانتظار الرد",
+                answered: "تم الرد",
+                replyRequired: "الرجاء كتابة الرد قبل الإرسال.",
+                replySuccess: "تم إرسال الرد بنجاح.",
+                loadingOffice: "جاري التحميل...",
+                lblFilePatient: "اسم المريض",
+                filePatientPlaceholder: "اسم المريض",
+                lblFileID: "الرقم الوطني",
+                fileIDPlaceholder: "T.C. No",
+                lblFileType: "نوع الملف",
+                fileTypeDefault: "-- اختر نوع الملف --",
+                typeAnalysis: "تحليل",
+                typeXray: "صورة شعاعية",
+                typeReport: "تقرير طبي",
+                typeOther: "ملف آخر",
+                lblFileTitle: "عنوان الملف",
+                fileTitlePlaceholder: "مثال: Chest X-Ray / Blood Test",
+                lblFileUrl: "رابط الملف أو الصورة",
+                fileUrlPlaceholder: "ضع رابط Google Drive أو رابط الصورة",
+                lblFileNote: "ملاحظة الطبيب",
+                fileNotePlaceholder: "اكتب ملاحظة قصيرة للمريض",
+                uploadFileBtn: "إضافة الملف",
+                fileFillAll: "الرجاء تعبئة اسم المريض، الرقم الوطني، نوع الملف، العنوان، ورابط الملف.",
+                fileSuccess: "تمت إضافة الملف الطبي بنجاح.",
+                fileError: "حدث خطأ أثناء إضافة الملف.",
+                dir: "rtl"
+            },
+            tr: {
+                title: "Doktor Paneli - HASTANE",
+                logout: "Çıkış",
+                appointmentsStats: "Aktif randevular:",
+                consultsStats: "Yeni danışmalar:",
+                answeredStats: "Cevaplananlar:",
+                tabAppointments: "Randevular",
+                tabConsultations: "Tıbbi Danışmalar",
+                tabFiles: "Tahlil ve Görüntü Ekle",
+                appointmentsTitle: "📋 Randevu Listesi",
+                consultationsTitle: "💬 Tıbbi Danışmalar",
+                filesTitle: "🧾 Tahlil ve Görüntü Ekle",
+                filesNote: "Dosyaların karışmaması için hasta adı ve kimlik numarası doğru girilmelidir.",
+                nationalID: "🆔 T.C. Kimlik: ",
+                selectedDate: "📅 Tarih: ",
+                selectedTime: "🕒 Saat: ",
+                officeText: "📍 Konum: ",
+                confirmed: "Onaylı Randevu",
+                done: "Muayeneyi Bitir",
+                noAppointments: "Bu doktora ait aktif randevu yok.",
+                noConsultations: "Bu doktora ait danışma yok.",
+                confirmFinish: "Bu hasta için muayeneyi bitirmek istiyor musunuz?",
+                finishedSuccess: "Muayene başarıyla tamamlandı.",
+                consultType: "📂 Danışma Türü: ",
+                consultMessage: "📝 Mesaj: ",
+                consultReply: "💬 Cevap: ",
+                consultDate: "📅 Randevu Tarihi: ",
+                consultTime: "🕒 Randevu Saati: ",
+                consultDepartment: "🏥 Bölüm: ",
+                consultOffice: "📍 Konum: ",
+                placeholderReply: "Tıbbi cevabı buraya yazın...",
+                replyBtn: "Cevabı Gönder",
+                pending: "Cevap bekleniyor",
+                answered: "Cevaplandı",
+                replyRequired: "Göndermeden önce cevap yazınız.",
+                replySuccess: "Cevap başarıyla gönderildi.",
+                loadingOffice: "Yükleniyor...",
+                lblFilePatient: "Hasta adı",
+                filePatientPlaceholder: "Hasta adı",
+                lblFileID: "T.C. Kimlik No",
+                fileIDPlaceholder: "T.C. No",
+                lblFileType: "Dosya türü",
+                fileTypeDefault: "-- Dosya türü seçiniz --",
+                typeAnalysis: "Tahlil",
+                typeXray: "Radyoloji Görüntüsü",
+                typeReport: "Tıbbi Rapor",
+                typeOther: "Diğer Dosya",
+                lblFileTitle: "Dosya başlığı",
+                fileTitlePlaceholder: "Örnek: Chest X-Ray / Blood Test",
+                lblFileUrl: "Dosya veya görüntü bağlantısı",
+                fileUrlPlaceholder: "Google Drive veya görüntü linki giriniz",
+                lblFileNote: "Doktor notu",
+                fileNotePlaceholder: "Hasta için kısa bir not yazınız",
+                uploadFileBtn: "Dosyayı Ekle",
+                fileFillAll: "Lütfen hasta adı, kimlik numarası, dosya türü, başlık ve bağlantıyı doldurun.",
+                fileSuccess: "Tıbbi dosya başarıyla eklendi.",
+                fileError: "Dosya eklenirken hata oluştu.",
+                dir: "ltr"
+            },
+            en: {
+                title: "Doctor Dashboard - HASTANE",
+                logout: "Logout",
+                appointmentsStats: "Active appointments:",
+                consultsStats: "New consultations:",
+                answeredStats: "Answered:",
+                tabAppointments: "Appointments",
+                tabConsultations: "Medical Consultations",
+                tabFiles: "Add Results & Images",
+                appointmentsTitle: "📋 Appointments List",
+                consultationsTitle: "💬 Medical Consultations",
+                filesTitle: "🧾 Add Results & Images",
+                filesNote: "Patient name and national ID must be entered carefully to avoid mixing files between patients.",
+                nationalID: "🆔 National ID: ",
+                selectedDate: "📅 Date: ",
+                selectedTime: "🕒 Time: ",
+                officeText: "📍 Location: ",
+                confirmed: "Confirmed Appointment",
+                done: "Finish Visit",
+                noAppointments: "There are no active appointments for this doctor.",
+                noConsultations: "There are no consultations for this doctor.",
+                confirmFinish: "Do you want to finish the visit for this patient?",
+                finishedSuccess: "Visit marked as completed successfully.",
+                consultType: "📂 Consultation Type: ",
+                consultMessage: "📝 Message: ",
+                consultReply: "💬 Reply: ",
+                consultDate: "📅 Appointment Date: ",
+                consultTime: "🕒 Appointment Time: ",
+                consultDepartment: "🏥 Department: ",
+                consultOffice: "📍 Location: ",
+                placeholderReply: "Write the medical reply here...",
+                replyBtn: "Send Reply",
+                pending: "Waiting for reply",
+                answered: "Answered",
+                replyRequired: "Please write a reply before sending.",
+                replySuccess: "Reply sent successfully.",
+                loadingOffice: "Loading...",
+                lblFilePatient: "Patient name",
+                filePatientPlaceholder: "Patient name",
+                lblFileID: "National ID",
+                fileIDPlaceholder: "T.C. No",
+                lblFileType: "File type",
+                fileTypeDefault: "-- Choose file type --",
+                typeAnalysis: "Lab Result",
+                typeXray: "Radiology Image",
+                typeReport: "Medical Report",
+                typeOther: "Other File",
+                lblFileTitle: "File title",
+                fileTitlePlaceholder: "Example: Chest X-Ray / Blood Test",
+                lblFileUrl: "File or image URL",
+                fileUrlPlaceholder: "Enter Google Drive or image link",
+                lblFileNote: "Doctor note",
+                fileNotePlaceholder: "Write a short note for the patient",
+                uploadFileBtn: "Add File",
+                fileFillAll: "Please fill patient name, national ID, file type, title, and file URL.",
+                fileSuccess: "Medical file added successfully.",
+                fileError: "An error occurred while adding the file.",
+                dir: "ltr"
+            }
+        };
+
+        function showTab(tabName) {
+            document.getElementById('appointments-section').classList.toggle('hidden', tabName !== 'appointments');
+            document.getElementById('consultations-section').classList.toggle('hidden', tabName !== 'consultations');
+            document.getElementById('files-section').classList.toggle('hidden', tabName !== 'files');
+
+            document.getElementById('tab-appointments-btn').classList.toggle('active', tabName === 'appointments');
+            document.getElementById('tab-consultations-btn').classList.toggle('active', tabName === 'consultations');
+            document.getElementById('tab-files-btn').classList.toggle('active', tabName === 'files');
+        }
+
+        function setLanguage(lang) {
+            localStorage.setItem('lang', lang);
+            const t = translations[lang];
+            const html = document.getElementById('main-html');
+
+            html.dir = t.dir;
+            html.lang = lang;
+
+            document.getElementById('page-title').innerText = t.title;
+            document.getElementById('doc-name-display').innerText = doctorName;
+            document.getElementById('btn-logout').innerText = t.logout;
+            document.getElementById('txt-stats-appointments').innerText = t.appointmentsStats;
+            document.getElementById('txt-stats-consults').innerText = t.consultsStats;
+            document.getElementById('txt-stats-answered').innerText = t.answeredStats;
+            document.getElementById('tab-appointments-btn').innerText = t.tabAppointments;
+            document.getElementById('tab-consultations-btn').innerText = t.tabConsultations;
+            document.getElementById('tab-files-btn').innerText = t.tabFiles;
+            document.getElementById('appointments-title').innerText = t.appointmentsTitle;
+            document.getElementById('consultations-title').innerText = t.consultationsTitle;
+            document.getElementById('files-title').innerText = t.filesTitle;
+            document.getElementById('files-note').innerText = t.filesNote;
+
+            document.getElementById('lbl-file-patient').innerText = t.lblFilePatient;
+            document.getElementById('filePatient').placeholder = t.filePatientPlaceholder;
+            document.getElementById('lbl-file-id').innerText = t.lblFileID;
+            document.getElementById('fileNationalID').placeholder = t.fileIDPlaceholder;
+            document.getElementById('lbl-file-type').innerText = t.lblFileType;
+            document.getElementById('lbl-file-title').innerText = t.lblFileTitle;
+            document.getElementById('fileTitle').placeholder = t.fileTitlePlaceholder;
+            document.getElementById('lbl-file-url').innerText = t.lblFileUrl;
+            document.getElementById('fileUrl').placeholder = t.fileUrlPlaceholder;
+            document.getElementById('lbl-file-note').innerText = t.lblFileNote;
+            document.getElementById('fileNote').placeholder = t.fileNotePlaceholder;
+            document.getElementById('uploadFileBtn').innerText = t.uploadFileBtn;
+
+            const currentType = document.getElementById('fileType').value;
+            document.getElementById('fileType').innerHTML = `
+                <option value="">${t.fileTypeDefault}</option>
+                <option value="analysis">${t.typeAnalysis}</option>
+                <option value="xray">${t.typeXray}</option>
+                <option value="report">${t.typeReport}</option>
+                <option value="other">${t.typeOther}</option>
+            `;
+            document.getElementById('fileType').value = currentType;
+
+            if (!document.getElementById('officeDisplay').dataset.loaded) {
+                document.getElementById('officeDisplay').innerText = t.loadingOffice;
+            }
+
+            loadAppointments(lang);
+            loadConsultations(lang);
+        }
+
+        function loadAppointments(lang) {
+            const t = translations[lang];
+
+            if (!doctorId) {
+                document.getElementById('appointmentsList').innerHTML = `<div class="empty-box">Doctor ID not found. Please login again.</div>`;
+                return;
+            }
+
+            db.collection("bookings")
+                .where("doctorId", "==", doctorId)
+                .onSnapshot(snapshot => {
+                    const container = document.getElementById('appointmentsList');
+                    container.innerHTML = "";
+
+                    const allDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    const activeAppointments = allDocs.filter(item => item.status !== "completed");
+
+                    document.getElementById('appointments-count').innerText = activeAppointments.length;
+
+                    if (activeAppointments.length === 0) {
+                        container.innerHTML = `<div class="empty-box">${t.noAppointments}</div>`;
+                        document.getElementById('officeDisplay').innerText = "---";
+                        document.getElementById('officeDisplay').dataset.loaded = "true";
+                        return;
+                    }
+
+                    const firstWithOffice = activeAppointments.find(x => x.office);
+                    document.getElementById('officeDisplay').innerText = firstWithOffice?.office || "---";
+                    document.getElementById('officeDisplay').dataset.loaded = "true";
+
+                    activeAppointments.forEach(d => {
+                        container.innerHTML += `
+                            <div class="patient-card">
+                                <div class="patient-info">
+                                    <h4>${d.patient || '---'}</h4>
+                                    <p>${t.nationalID}${d.nationalID || '---'}</p>
+                                    <p>${t.selectedDate}<strong>${d.date || '---'}</strong></p>
+                                    <p>${t.selectedTime}<strong>${d.time || '---'}</strong></p>
+                                    <p>${t.officeText}<strong>${d.office || '---'}</strong></p>
+                                </div>
+                                <div class="card-actions">
+                                    <div class="badge">${t.confirmed}</div>
+                                    <button class="btn-done" onclick="finishAppointment('${d.id}')">${t.done}</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                });
+        }
+
+        function loadConsultations(lang) {
+            const t = translations[lang];
+
+            if (!doctorId) {
+                document.getElementById('consultationsList').innerHTML = `<div class="empty-box">Doctor ID not found. Please login again.</div>`;
+                return;
+            }
+
+            db.collection("consultations")
+                .where("doctorId", "==", doctorId)
+                .onSnapshot(snapshot => {
+                    const container = document.getElementById('consultationsList');
+                    container.innerHTML = "";
+
+                    const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                    const pendingCount = docs.filter(item => item.status !== "answered").length;
+                    const answeredCount = docs.filter(item => item.status === "answered").length;
+
+                    document.getElementById('consultations-count').innerText = pendingCount;
+                    document.getElementById('answered-count').innerText = answeredCount;
+
+                    if (docs.length === 0) {
+                        container.innerHTML = `<div class="empty-box">${t.noConsultations}</div>`;
+                        return;
+                    }
+
+                    docs.forEach(d => {
+                        const isAnswered = d.status === "answered";
+                        const replyText = d.reply || "";
+                        const badgeText = isAnswered ? t.answered : t.pending;
+                        const badgeClass = isAnswered ? "badge answered" : "badge pending";
+
+                        container.innerHTML += `
+                            <div class="consult-card">
+                                <div class="consult-info" style="flex:1;">
+                                    <h4>${d.patient || '---'}</h4>
+                                    <p>${t.nationalID}${d.nationalID || '---'}</p>
+                                    <p>${t.consultType}<strong>${d.consultationType || '---'}</strong></p>
+                                    <p>${t.consultDate}<strong>${d.appointmentDate || '---'}</strong></p>
+                                    <p>${t.consultTime}<strong>${d.appointmentTime || '---'}</strong></p>
+                                    <p>${t.consultDepartment}<strong>${d.appointmentDepartment || '---'}</strong></p>
+                                    <p>${t.consultOffice}<strong>${d.appointmentOffice || '---'}</strong></p>
+                                    <p>${t.consultMessage}<strong>${d.message || '---'}</strong></p>
+                                    ${replyText ? `<p>${t.consultReply}<strong>${replyText}</strong></p>` : ''}
+
+                                    <div class="reply-area ${isAnswered ? 'hidden' : ''}">
+                                        <textarea id="reply-${d.id}" placeholder="${t.placeholderReply}"></textarea>
+                                        <button class="btn-reply" onclick="sendReply('${d.id}')">${t.replyBtn}</button>
+                                    </div>
+                                </div>
+                                <div class="card-actions">
+                                    <div class="${badgeClass}">${badgeText}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                });
+        }
+
+        async function finishAppointment(id) {
+            const lang = localStorage.getItem('lang') || 'ar';
+            const t = translations[lang];
+
+            if (!confirm(t.confirmFinish)) return;
+
+            try {
+                await db.collection("bookings").doc(id).update({
+                    status: "completed"
+                });
+                alert(t.finishedSuccess);
+            } catch (error) {
+                console.error("Finish appointment error:", error);
+            }
+        }
+
+        async function sendReply(id) {
+            const lang = localStorage.getItem('lang') || 'ar';
+            const t = translations[lang];
+
+            const replyBox = document.getElementById(`reply-${id}`);
+            const replyText = replyBox ? replyBox.value.trim() : "";
+
+            if (!replyText) {
+                alert(t.replyRequired);
+                return;
+            }
+
+            try {
+                await db.collection("consultations").doc(id).update({
+                    reply: replyText,
+                    status: "answered"
+                });
+                alert(t.replySuccess);
+            } catch (error) {
+                console.error("Reply send error:", error);
+            }
+        }
+
+        async function addMedicalFile() {
+            const lang = localStorage.getItem('lang') || 'ar';
+            const t = translations[lang];
+
+            const patient = document.getElementById('filePatient').value.trim();
+            const nationalID = document.getElementById('fileNationalID').value.trim();
+            const fileType = document.getElementById('fileType').value;
+            const fileTitle = document.getElementById('fileTitle').value.trim();
+            const fileUrl = document.getElementById('fileUrl').value.trim();
+            const note = document.getElementById('fileNote').value.trim();
+            const messageBox = document.getElementById('fileMessage');
+
+            messageBox.innerHTML = "";
+
+            if (!patient || !nationalID || !fileType || !fileTitle || !fileUrl) {
+                messageBox.innerHTML = `<div class="message-box error-box">${t.fileFillAll}</div>`;
+                return;
+            }
+
+            try {
+                await db.collection("medicalFiles").add({
+                    patient: patient,
+                    nationalID: nationalID,
+
+                    doctorId: doctorId,
+                    doctor: doctorName,
+                    departmentId: departmentId,
+
+                    fileType: fileType,
+                    fileTitle: fileTitle,
+                    fileUrl: fileUrl,
+                    note: note,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                messageBox.innerHTML = `<div class="message-box success-box">${t.fileSuccess}</div>`;
+
+                document.getElementById('filePatient').value = "";
+                document.getElementById('fileNationalID').value = "";
+                document.getElementById('fileType').value = "";
+                document.getElementById('fileTitle').value = "";
+                document.getElementById('fileUrl').value = "";
+                document.getElementById('fileNote').value = "";
+
+            } catch (error) {
+                console.error("Medical file add error:", error);
+                messageBox.innerHTML = `<div class="message-box error-box">${t.fileError}</div>`;
+            }
+        }
+
+        async function logout() {
+            try {
+                await auth.signOut();
+            } catch (e) {}
+
+            localStorage.removeItem('doctorId');
+            localStorage.removeItem('doctorName');
+            localStorage.removeItem('departmentId');
+            localStorage.removeItem('role');
+
+            location.href = 'login.html';
+        }
+
+        const savedLang = localStorage.getItem('lang') || 'ar';
+        setLanguage(savedLang);
+    </script>
+</body>
+</html>

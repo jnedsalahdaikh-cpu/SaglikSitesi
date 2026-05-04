@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">حجز موعد رسمي - HASTANE</title>
+    <style>
+        :root { 
+            --primary: #1b4332; 
+            --secondary: #2d6a4f; 
+            --accent: #d8f3dc; 
+            --bg: #f8f9fa; 
+            --white: #ffffff;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg); 
+            color: #333; 
+            transition: 0.3s;
+        }
+
+        header { 
+            background: var(--white); 
+            padding: 15px 8%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05); 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000;
+        }
+
+        .logo { 
+            font-size: 1.8rem; 
+            font-weight: 800; 
+            color: var(--primary); 
+            text-decoration: none; 
+        }
+
+        .nav-links { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--primary); 
+            font-weight: 600; 
+            padding: 8px 15px; 
+            border-radius: 8px; 
+            transition: 0.3s; 
+        }
+
+        .nav-links a:hover { 
+            background: var(--accent); 
+        }
+
+        .lang-switcher { 
+            display: flex; 
+            gap: 5px; 
+            margin: 0 10px; 
+        }
+
+        .lang-btn { 
+            cursor: pointer; 
+            border: 1px solid #ddd; 
+            padding: 5px 8px; 
+            border-radius: 5px; 
+            font-size: 0.75rem; 
+            background: #fff; 
+            font-weight: bold; 
+        }
+
+        .lang-btn:hover { 
+            background: var(--accent); 
+        }
+
+        .main-container { 
+            max-width: 600px; 
+            margin: 50px auto; 
+            padding: 0 20px; 
+        }
+
+        .booking-card { 
+            background: var(--white); 
+            padding: 40px; 
+            border-radius: 25px; 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08); 
+            border: 1px solid #eee;
+        }
+
+        h2 { 
+            color: var(--primary); 
+            text-align: center; 
+            margin-bottom: 30px; 
+            font-weight: 800; 
+        }
+
+        label { 
+            display: block; 
+            margin: 15px 5px 5px; 
+            font-weight: 600; 
+            color: var(--primary); 
+        }
+
+        input, select, button { 
+            width: 100%; 
+            padding: 14px; 
+            margin-bottom: 10px; 
+            border-radius: 12px; 
+            border: 1px solid #ddd; 
+            box-sizing: border-box; 
+            font-size: 1rem; 
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus { 
+            border-color: var(--secondary); 
+            outline: none; 
+            box-shadow: 0 0 8px rgba(27, 67, 50, 0.1); 
+        }
+
+        .office-badge {
+            background: var(--accent); 
+            color: var(--primary); 
+            padding: 10px;
+            border-radius: 10px; 
+            font-size: 0.9rem; 
+            font-weight: bold;
+            margin-bottom: 20px; 
+            display: none; 
+            text-align: center;
+        }
+
+        .time-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px; 
+            margin-top: 10px; 
+        }
+
+        .time-slot { 
+            padding: 12px; 
+            background: #fdfdfd; 
+            border: 1px solid #eee; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            text-align: center; 
+            font-weight: bold; 
+            transition: 0.2s;
+        }
+
+        .time-slot:hover:not(.busy) { 
+            border-color: var(--secondary); 
+            background: var(--accent); 
+        }
+
+        .time-slot.selected { 
+            background: var(--primary); 
+            color: white; 
+            border-color: var(--primary); 
+        }
+
+        .time-slot.busy { 
+            background: #f1f1f1; 
+            color: #ccc; 
+            cursor: not-allowed; 
+            text-decoration: line-through; 
+        }
+
+        .btn-confirm { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            font-weight: bold; 
+            margin-top: 30px; 
+            cursor: pointer; 
+            font-size: 1.1rem; 
+            height: 55px;
+        }
+
+        .btn-confirm:hover { 
+            background: var(--secondary); 
+            transform: translateY(-2px); 
+        }
+
+        .hidden { 
+            display: none; 
+        }
+
+        @media (max-width: 600px) {
+            header { 
+                flex-direction: column;
+                gap: 15px; 
+                padding: 15px;
+            }
+
+            .nav-links { 
+                width: 100%; 
+                justify-content: center; 
+                flex-wrap: wrap; 
+            }
+
+            .booking-card {
+                padding: 25px;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body id="body-tag">
+
+<header>
+    <a href="index.html" class="logo">HASTANE</a>
+    <nav class="nav-links">
+        <div class="lang-switcher">
+            <button class="lang-btn" onclick="setLanguage('ar')">AR</button>
+            <button class="lang-btn" onclick="setLanguage('tr')">TR</button>
+            <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+        </div>
+        <a href="index.html" id="nav-home">الرئيسية</a>
+        <a href="my-bookings.html" id="nav-bookings">حجوزاتي</a>
+    </nav>
+</header>
+
+<div class="main-container">
+    <div class="booking-card">
+        <h2 id="form-title">تأكيد موعد طبي</h2>
+        
+        <label id="lbl-personal">البيانات الشخصية</label>
+        <input type="text" id="pName" placeholder="الاسم الكامل للمريض">
+        <input type="number" id="pID" placeholder="الرقم الوطني (T.C. No)">
+
+        <label id="lbl-dept">القسم الطبي</label>
+        <select id="dept" onchange="loadDocs()"></select>
+
+        <label class="doc-label hidden" id="lbl-doctor">الطبيب المتاح</label>
+        <select id="docList" class="hidden" onchange="loadAvailableTimes()"></select>
+
+        <label class="date-label hidden" id="lbl-date">اختر التاريخ المناسب</label>
+        <input type="date" id="appointmentDate" class="hidden" onchange="loadAvailableTimes()">
+        
+        <div id="officeInfo" class="office-badge"></div>
+
+        <div id="timeSection" class="hidden">
+            <label id="lbl-time">اختر الساعة المناسبة</label>
+            <div class="time-grid" id="timeGrid"></div>
+            <input type="hidden" id="selectedTime">
+        </div>
+
+        <button class="btn-confirm" id="bookBtn" onclick="processBooking()">تأكيد الحجز النهائي</button>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBuh7fxKA8E3vJ4KOk9l7JGkgHIrZJU9Ko",
+        authDomain: "sagliksitesi-4f854.firebaseapp.com",
+        projectId: "sagliksitesi-4f854",
+        storageBucket: "sagliksitesi-4f854.firebasestorage.app",
+        messagingSenderId: "68294057362",
+        appId: "1:68294057362:web:fa3774fdfff4552bc2354b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const translations = {
+        ar: {
+            title: "حجز موعد رسمي - HASTANE",
+            home: "الرئيسية",
+            bookings: "حجوزاتي",
+            formTitle: "تأكيد موعد طبي",
+            personal: "البيانات الشخصية",
+            pName: "الاسم الكامل للمريض",
+            pID: "الرقم الوطني (T.C. No)",
+            dept: "القسم الطبي",
+            deptDefault: "-- اختر القسم --",
+            doctor: "الطبيب المتاح",
+            docDefault: "-- اختر الطبيب --",
+            date: "اختر التاريخ المناسب",
+            time: "اختر الساعة المناسبة",
+            confirm: "تأكيد الحجز النهائي",
+            officePrefix: "📍 موقع العيادة:",
+            floorWord: "الطابق",
+            roomWord: "الغرفة",
+            success: "✅ تم تأكيد حجزك بنجاح!",
+            error: "الرجاء إكمال كافة البيانات واختيار التاريخ والساعة",
+            busyError: "هذا الموعد محجوز بالفعل، اختر وقتًا آخر",
+            serverError: "حدث خطأ أثناء الاتصال بالخادم",
+            dir: "rtl",
+            depts: {
+                eye: "العيون",
+                child: "الأطفال",
+                ent: "أنف وأذن وحنجرة",
+                obgyn: "نساء وتوليد",
+                physio: "علاج طبيعي",
+                internal: "باطنية",
+                neuro: "مخ وأعصاب",
+                ortho: "عظام"
+            }
+        },
+        tr: {
+            title: "Resmi Randevu Al - HASTANE",
+            home: "Ana Sayfa",
+            bookings: "Randevularım",
+            formTitle: "Tıbbi Randevu Onayı",
+            personal: "Kişisel Bilgiler",
+            pName: "Hastanın Tam Adı",
+            pID: "T.C. Kimlik No",
+            dept: "Tıbbi Bölüm",
+            deptDefault: "-- Bölüm Seçiniz --",
+            doctor: "Uygun Doktor",
+            docDefault: "-- Doktor Seçiniz --",
+            date: "Uygun Tarihi Seçiniz",
+            time: "Uygun Saati Seçiniz",
+            confirm: "Randevuyu Onayla",
+            officePrefix: "📍 Klinik Konumu:",
+            floorWord: "Kat",
+            roomWord: "Oda",
+            success: "✅ Randevunuz başarıyla onaylandı!",
+            error: "Lütfen tüm bilgileri doldurun, tarih ve saat seçin",
+            busyError: "Bu saat zaten dolu, lütfen başka bir saat seçin",
+            serverError: "Sunucuya bağlanırken hata oluştu",
+            dir: "ltr",
+            depts: {
+                eye: "Göz",
+                child: "Çocuk",
+                ent: "Kulak Burun Boğaz (KBB)",
+                obgyn: "Kadın ve Doğum",
+                physio: "Fizik Tedavi",
+                internal: "Dahiliye",
+                neuro: "Nöroloji",
+                ortho: "Ortopedi"
+            }
+        },
+        en: {
+            title: "Official Appointment Booking - HASTANE",
+            home: "Home",
+            bookings: "My Bookings",
+            formTitle: "Medical Appointment Confirmation",
+            personal: "Personal Information",
+            pName: "Patient's Full Name",
+            pID: "National ID (T.C. No)",
+            dept: "Medical Department",
+            deptDefault: "-- Choose Department --",
+            doctor: "Available Doctor",
+            docDefault: "-- Choose Doctor --",
+            date: "Choose Suitable Date",
+            time: "Choose Suitable Time",
+            confirm: "Confirm Final Booking",
+            officePrefix: "📍 Clinic Location:",
+            floorWord: "Floor",
+            roomWord: "Room",
+            success: "✅ Your appointment has been confirmed successfully!",
+            error: "Please complete all data and select date and time",
+            busyError: "This slot is already booked, please choose another time",
+            serverError: "Error connecting to server",
+            dir: "ltr",
+            depts: {
+                eye: "Ophthalmology",
+                child: "Pediatrics",
+                ent: "ENT (Ear, Nose, Throat)",
+                obgyn: "Obstetrics & Gynecology",
+                physio: "Physiotherapy",
+                internal: "Internal Medicine",
+                neuro: "Neurology",
+                ortho: "Orthopedics"
+            }
+        }
+    };
+
+    const doctorsData = {
+        eye: [
+            { id: "doc_ahmet_eye", name: "Dr. Ahmet Kaya", floor: 1, room: 101 },
+            { id: "doc_sarah_eye", name: "Dr. Sarah Demir", floor: 1, room: 102 }
+        ],
+        child: [
+            { id: "doc_mehmet_child", name: "Dr. Mehmet Yılmaz", floor: 2, room: 205 }
+        ],
+        ent: [
+            { id: "doc_meryem_ent", name: "Dr. Meryem Kaya", floor: 2, room: 207 }
+        ],
+        obgyn: [
+            { id: "doc_elev_obgyn", name: "Dr. Elev Arslan", floor: 3, room: 301 }
+        ],
+        physio: [
+            { id: "doc_bahar_physio", name: "Dr. Bahar Aydın", floor: 3, room: 302 }
+        ],
+        internal: [
+            { id: "doc_can_internal", name: "Dr. Can Öztürk", floor: 4, room: 405 }
+        ],
+        neuro: [
+            { id: "doc_cuneyt_neuro", name: "Dr. Cüneyt Yılmaz", floor: 4, room: 408 }
+        ],
+        ortho: [
+            { id: "doc_ahmet_ortho", name: "Dr. Ahmet Demir", floor: 5, room: 509 }
+        ]
+    };
+
+    const hours = ["08:30", "09:30", "10:30", "11:30", "13:30", "14:30"];
+
+    function getOfficeText(lang, floor, room) {
+        const t = translations[lang];
+        return `${t.floorWord} ${floor} - ${t.roomWord} ${room}`;
+    }
+
+    function setMinDate() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        document.getElementById('appointmentDate').min = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function setLanguage(lang) {
+        localStorage.setItem('lang', lang);
+        const t = translations[lang];
+        const html = document.getElementById('main-html');
+
+        html.lang = lang;
+        html.dir = t.dir;
+
+        document.getElementById('page-title').innerText = t.title;
+        document.getElementById('nav-home').innerText = t.home;
+        document.getElementById('nav-bookings').innerText = t.bookings;
+        document.getElementById('form-title').innerText = t.formTitle;
+        document.getElementById('lbl-personal').innerText = t.personal;
+        document.getElementById('pName').placeholder = t.pName;
+        document.getElementById('pID').placeholder = t.pID;
+        document.getElementById('lbl-dept').innerText = t.dept;
+        document.getElementById('lbl-doctor').innerText = t.doctor;
+        document.getElementById('lbl-date').innerText = t.date;
+        document.getElementById('lbl-time').innerText = t.time;
+        document.getElementById('bookBtn').innerText = t.confirm;
+
+        updateDeptDropdown(lang);
+        refreshOfficeTextAfterLanguageChange(lang);
+    }
+
+    function refreshOfficeTextAfterLanguageChange(lang) {
+        const doctorSelect = document.getElementById('docList');
+        const officeDiv = document.getElementById('officeInfo');
+
+        if (!doctorSelect.value) return;
+
+        const selectedOption = doctorSelect.selectedOptions[0];
+        const floor = selectedOption.getAttribute('data-floor');
+        const room = selectedOption.getAttribute('data-room');
+
+        officeDiv.innerText = `${translations[lang].officePrefix} ${getOfficeText(lang, floor, room)}`;
+    }
+
+    function updateDeptDropdown(lang) {
+        const deptSelect = document.getElementById('dept');
+        const currentDept = deptSelect.value;
+        const t = translations[lang];
+
+        deptSelect.innerHTML = `<option value="">${t.deptDefault}</option>`;
+
+        for (const [key, name] of Object.entries(t.depts)) {
+            deptSelect.innerHTML += `<option value="${key}">${name}</option>`;
+        }
+
+        deptSelect.value = currentDept;
+    }
+
+    function resetDoctorAndTimeSections() {
+        document.getElementById('docList').classList.add('hidden');
+        document.getElementById('lbl-doctor').classList.add('hidden');
+        document.getElementById('appointmentDate').classList.add('hidden');
+        document.getElementById('lbl-date').classList.add('hidden');
+        document.getElementById('timeSection').classList.add('hidden');
+        document.getElementById('officeInfo').style.display = 'none';
+        document.getElementById('timeGrid').innerHTML = '';
+        document.getElementById('selectedTime').value = '';
+        document.getElementById('docList').innerHTML = '';
+        document.getElementById('appointmentDate').value = '';
+    }
+
+    function loadDocs() {
+        const deptKey = document.getElementById('dept').value;
+        const list = document.getElementById('docList');
+        const lang = localStorage.getItem('lang') || 'ar';
+
+        resetDoctorAndTimeSections();
+
+        if (!deptKey || !doctorsData[deptKey]) return;
+
+        list.innerHTML = `<option value="">${translations[lang].docDefault}</option>`;
+
+        doctorsData[deptKey].forEach(doc => {
+            list.innerHTML += `
+                <option 
+                    value="${doc.id}" 
+                    data-name="${doc.name}" 
+                    data-floor="${doc.floor}"
+                    data-room="${doc.room}"
+                    data-department="${deptKey}"
+                >
+                    ${doc.name}
+                </option>
+            `;
+        });
+
+        list.classList.remove('hidden');
+        document.getElementById('lbl-doctor').classList.remove('hidden');
+    }
+
+    async function loadAvailableTimes() {
+        const doctorId = document.getElementById('docList').value;
+        const appointmentDate = document.getElementById('appointmentDate').value;
+        const officeDiv = document.getElementById('officeInfo');
+        const timeSection = document.getElementById('timeSection');
+        const grid = document.getElementById('timeGrid');
+        const lang = localStorage.getItem('lang') || 'ar';
+
+        document.getElementById('selectedTime').value = '';
+        grid.innerHTML = '';
+        timeSection.classList.add('hidden');
+        officeDiv.style.display = 'none';
+
+        if (!doctorId) {
+            document.getElementById('appointmentDate').classList.add('hidden');
+            document.getElementById('lbl-date').classList.add('hidden');
+            return;
+        }
+
+        const selectedOption = document.getElementById('docList').selectedOptions[0];
+        const floor = selectedOption.getAttribute('data-floor');
+        const room = selectedOption.getAttribute('data-room');
+
+        officeDiv.innerText = `${translations[lang].officePrefix} ${getOfficeText(lang, floor, room)}`;
+        officeDiv.style.display = 'block';
+
+        document.getElementById('appointmentDate').classList.remove('hidden');
+        document.getElementById('lbl-date').classList.remove('hidden');
+
+        if (!appointmentDate) return;
+
+        timeSection.classList.remove('hidden');
+
+        try {
+            const snapshot = await db.collection("bookings")
+                .where("doctorId", "==", doctorId)
+                .where("date", "==", appointmentDate)
+                .get();
+
+            const busyTimes = snapshot.docs
+                .map(doc => doc.data())
+                .filter(item => item.status !== "completed")
+                .map(item => item.time);
+
+            hours.forEach(h => {
+                const isBusy = busyTimes.includes(h);
+                const div = document.createElement('div');
+                div.className = `time-slot ${isBusy ? 'busy' : ''}`;
+                div.innerText = h;
+
+                if (!isBusy) {
+                    div.onclick = () => {
+                        document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                        div.classList.add('selected');
+                        document.getElementById('selectedTime').value = h;
+                    };
+                }
+
+                grid.appendChild(div);
+            });
+
+        } catch (error) {
+            console.error("Error loading available times:", error);
+        }
+    }
+
+    async function processBooking() {
+        const name = document.getElementById('pName').value.trim();
+        const id = document.getElementById('pID').value.trim();
+        const doctorId = document.getElementById('docList').value;
+        const appointmentDate = document.getElementById('appointmentDate').value;
+        const time = document.getElementById('selectedTime').value;
+        const deptKey = document.getElementById('dept').value;
+        const lang = localStorage.getItem('lang') || 'ar';
+        const t = translations[lang];
+
+        if (!name || !id || !doctorId || !appointmentDate || !time || !deptKey) {
+            alert(t.error);
+            return;
+        }
+
+        const selectedOption = document.getElementById('docList').selectedOptions[0];
+        const doctorName = selectedOption.getAttribute('data-name');
+        const doctorFloor = selectedOption.getAttribute('data-floor');
+        const doctorRoom = selectedOption.getAttribute('data-room');
+
+        const officeText = getOfficeText(lang, doctorFloor, doctorRoom);
+
+        try {
+            const existingBooking = await db.collection("bookings")
+                .where("doctorId", "==", doctorId)
+                .where("date", "==", appointmentDate)
+                .where("time", "==", time)
+                .get();
+
+            const hasBusy = existingBooking.docs.some(doc => {
+                const data = doc.data();
+                return data.status !== "completed";
+            });
+
+            if (hasBusy) {
+                alert(t.busyError);
+                loadAvailableTimes();
+                return;
+            }
+
+            await db.collection("bookings").add({
+                patient: name,
+                nationalID: id,
+
+                doctorId: doctorId,
+                doctor: doctorName,
+
+                departmentId: deptKey,
+                department: translations[lang].depts[deptKey],
+
+                date: appointmentDate,
+                time: time,
+
+                officeFloor: Number(doctorFloor),
+                officeRoom: Number(doctorRoom),
+                office: officeText,
+
+                status: "booked",
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            alert(t.success);
+            location.href = 'my-bookings.html';
+
+        } catch (e) {
+            console.error("Booking error:", e);
+            alert(t.serverError);
+        }
+    }
+
+    const savedLang = localStorage.getItem('lang') || 'ar';
+    setLanguage(savedLang);
+    setMinDate();
+</script>
+
+</body>
+</html>
